@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>メッセージランチャー</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0a0a 0%, #111827 50%, #0a0f1e 100%);
+      font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px 40px;
+      color: #e5e7eb;
+    }
+    .container { width: 100%; max-width: 480px; }
+
+    /* Header */
+    .header { margin-bottom: 28px; }
+    .header-title { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .header-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #06c755, #00b341);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; box-shadow: 0 0 18px rgba(6,199,85,0.35);
+      flex-shrink: 0;
+    }
+    .header-title h1 {
+      font-size: 20px; font-weight: 700; letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #e8f5e9, #a5d6a7);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header p { font-size: 12px; color: #6b7280; letter-spacing: 0.3px; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; background: #1a1a2e; border-radius: 14px;
+      padding: 4px; margin-bottom: 22px; gap: 4px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .tab-btn {
+      flex: 1; padding: 10px 0; border-radius: 10px; border: none;
+      cursor: pointer; font-size: 13px; font-weight: 700; letter-spacing: 0.3px;
+      transition: all 0.2s ease; background: transparent; color: #6b7280;
+      font-family: inherit;
+    }
+    .tab-btn.active-line {
+      background: linear-gradient(135deg, #06c755, #00b341);
+      color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .tab-btn.active-works {
+      background: linear-gradient(135deg, #1e88e5, #1565c0);
+      color: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px; color: #6b7280; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px;
+    }
+
+    /* LINE WORKS target */
+    .lw-section { margin-bottom: 18px; }
+    .lw-targets { display: flex; gap: 8px; flex-wrap: wrap; }
+    .lw-target-btn {
+      padding: 7px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s;
+      background: rgba(255,255,255,0.03); color: #9ca3af; font-family: inherit;
+    }
+    .lw-target-btn.active {
+      border-color: #1e88e5; background: rgba(30,136,229,0.15); color: #64b5f6;
+    }
+
+    /* Templates */
+    .templates-section { margin-bottom: 20px; }
+    .templates-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .template-btn {
+      padding: 11px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07);
+      text-align: left; cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all 0.15s ease; background: rgba(255,255,255,0.03);
+      color: #9ca3af; font-family: inherit; line-height: 1.4;
+    }
+    .template-btn.selected-line {
+      border-color: #06c755; background: rgba(6,199,85,0.1); color: #4ade80;
+      box-shadow: 0 0 12px rgba(6,199,85,0.15);
+    }
+    .template-btn.selected-works {
+      border-color: #1e88e5; background: rgba(30,136,229,0.1); color: #64b5f6;
+      box-shadow: 0 0 12px rgba(30,136,229,0.15);
+    }
+
+    /* Message */
+    .message-section { margin-bottom: 20px; }
+    textarea {
+      width: 100%; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 14px;
+      padding: 14px 16px; color: #e5e7eb; font-size: 14px;
+      line-height: 1.7; resize: vertical; outline: none;
+      transition: border-color 0.2s; font-family: inherit;
+    }
+    textarea:focus { border-color: #06c755; }
+    textarea.works-focus:focus { border-color: #1e88e5; }
+    textarea::placeholder { color: #4b5563; }
+    .message-meta {
+      display: flex; justify-content: space-between; margin-top: 6px;
+    }
+    .char-count { font-size: 11px; color: #4b5563; }
+    .clear-btn {
+      background: none; border: none; color: #4b5563;
+      font-size: 11px; cursor: pointer; font-family: inherit;
+    }
+
+    /* Action buttons */
+    .actions { display: flex; flex-direction: column; gap: 10px; }
+    .open-btn {
+      width: 100%; padding: 16px; border-radius: 14px; border: none;
+      font-size: 15px; font-weight: 800; letter-spacing: 0.5px;
+      cursor: pointer; transition: all 0.2s ease; font-family: inherit;
+    }
+    .open-btn.line-active {
+      background: linear-gradient(135deg, #06c755 0%, #00b341 100%);
+      color: #fff; box-shadow: 0 4px 20px rgba(6,199,85,0.35);
+    }
+    .open-btn.works-active {
+      background: linear-gradient(135deg, #1e88e5 0%, #1565c0 100%);
+      color: #fff; box-shadow: 0 4px 20px rgba(30,136,229,0.35);
+    }
+    .open-btn.inactive {
+      background: rgba(255,255,255,0.05); color: #4b5563; cursor: not-allowed;
+    }
+    .copy-btn {
+      width: 100%; padding: 13px; border-radius: 14px;
+      font-size: 13px; font-weight: 700; cursor: pointer; background: transparent;
+      border: 1px solid rgba(255,255,255,0.15); color: #9ca3af;
+      transition: all 0.2s; font-family: inherit;
+    }
+    .copy-btn.inactive { border-color: rgba(255,255,255,0.05); color: #374151; cursor: not-allowed; }
+    .copy-btn.copied { color: #4ade80; border-color: #06c755; }
+
+    .footer { margin-top: 28px; font-size: 11px; color: #374151; text-align: center; line-height: 1.8; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">
+      <div class="header-icon">💬</div>
+      <h1>メッセージランチャー</h1>
+    </div>
+    <p>定型文を選んで、ワンタップで送信へ</p>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active-line" id="tab-line" onclick="switchTab('line')">🟢 LINE</button>
+    <button class="tab-btn" id="tab-lineworks" onclick="switchTab('lineworks')">🔵 LINE WORKS</button>
+  </div>
+
+  <!-- LINE WORKS Target -->
+  <div class="lw-section" id="lw-section" style="display:none;">
+    <p class="section-label">送信先</p>
+    <div class="lw-targets" id="lw-targets"></div>
+  </div>
+
+  <!-- Templates -->
+  <div class="templates-section">
+    <p class="section-label">定型文</p>
+    <div class="templates-grid" id="templates-grid"></div>
+  </div>
+
+  <!-- Message -->
+  <div class="message-section">
+    <p class="section-label">メッセージ</p>
+    <textarea id="message" rows="5" placeholder="定型文を選ぶか、直接入力してください…"
+      oninput="onMessageInput()" onfocus="onFocus()" onblur="onBlur()"></textarea>
+    <div class="message-meta">
+      <span class="char-count" id="char-count">0 文字</span>
+      <button class="clear-btn" id="clear-btn" onclick="clearMessage()" style="display:none;">クリア</button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="open-btn inactive" id="open-btn" onclick="openApp()">🟢 LINEで開く</button>
+    <button class="copy-btn inactive" id="copy-btn" onclick="copyMessage()">📋 クリップボードにコピー</button>
+  </div>
+
+  <p class="footer">アプリが開かない場合はコピーして貼り付けてください</p>
+</div>
+
+<script>
+  const TEMPLATES = [
+    { label: "✅ 完了報告", text: "お疲れ様です。ご依頼の件、対応が完了しました。ご確認をよろしくお願いいたします。" },
+    { label: "⏰ 遅延連絡", text: "お疲れ様です。少し遅れそうです。到着まで今しばらくお待ちください。" },
+    { label: "📅 日程確認", text: "お疲れ様です。先日の件について、ご都合の良い日程をお知らせいただけますか？" },
+    { label: "🙏 お礼", text: "ありがとうございます。大変助かりました。引き続きよろしくお願いいたします。" },
+    { label: "📋 確認依頼", text: "お手数ですが、ご確認いただけますでしょうか。よろしくお願いいたします。" },
+    { label: "👋 朝のあいさつ", text: "おはようございます！今日もよろしくお願いします。" },
+  ];
+
+  const LW_ACCOUNTS = [
+    { label: "チーム全体", channelId: "" },
+    { label: "田中さん", channelId: "user_tanaka" },
+    { label: "佐藤さん", channelId: "user_sato" },
+  ];
+
+  let currentTab = "line";
+  let selectedTemplate = null;
+  let selectedLwTarget = LW_ACCOUNTS[0];
+
+  // Init templates
+  const grid = document.getElementById("templates-grid");
+  TEMPLATES.forEach((t, i) => {
+    const btn = document.createElement("button");
+    btn.className = "template-btn";
+    btn.id = `tmpl-${i}`;
+    btn.textContent = t.label;
+    btn.onclick = () => selectTemplate(i);
+    grid.appendChild(btn);
+  });
+
+  // Init LW targets
+  const lwTargets = document.getElementById("lw-targets");
+  LW_ACCOUNTS.forEach((a, i) => {
+    const btn = document.createElement("button");
+    btn.className = "lw-target-btn" + (i === 0 ? " active" : "");
+    btn.id = `lw-${i}`;
+    btn.textContent = a.label;
+    btn.onclick = () => selectLwTarget(i);
+    lwTargets.appendChild(btn);
+  });
+
+  function switchTab(tab) {
+    currentTab = tab;
+    selectedTemplate = null;
+    document.querySelectorAll(".template-btn").forEach(b => b.className = "template-btn");
+    document.getElementById("tab-line").className = "tab-btn" + (tab === "line" ? " active-line" : "");
+    document.getElementById("tab-lineworks").className = "tab-btn" + (tab === "lineworks" ? " active-works" : "");
+    document.getElementById("lw-section").style.display = tab === "lineworks" ? "block" : "none";
+    updateButtons();
+  }
+
+  function selectTemplate(i) {
+    selectedTemplate = i;
+    document.getElementById("message").value = TEMPLATES[i].text;
+    document.querySelectorAll(".template-btn").forEach((b, idx) => {
+      b.className = "template-btn" + (idx === i ? (currentTab === "line" ? " selected-line" : " selected-works") : "");
+    });
+    updateButtons();
+  }
+
+  function selectLwTarget(i) {
+    selectedLwTarget = LW_ACCOUNTS[i];
+    document.querySelectorAll(".lw-target-btn").forEach((b, idx) => {
+      b.className = "lw-target-btn" + (idx === i ? " active" : "");
+    });
+  }
+
+  function onMessageInput() {
+    selectedTemplate = null;
+    document.querySelectorAll(".template-btn").forEach(b => b.className = "template-btn");
+    updateButtons();
+  }
+
+  function onFocus() {
+    document.getElementById("message").style.borderColor = currentTab === "line" ? "#06c755" : "#1e88e5";
+  }
+  function onBlur() {
+    document.getElementById("message").style.borderColor = "rgba(255,255,255,0.1)";
+  }
+
+  function updateButtons() {
+    const msg = document.getElementById("message").value.trim();
+    const openBtn = document.getElementById("open-btn");
+    const copyBtn = document.getElementById("copy-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const charCount = document.getElementById("char-count");
+
+    charCount.textContent = document.getElementById("message").value.length + " 文字";
+    clearBtn.style.display = document.getElementById("message").value ? "block" : "none";
+
+    if (msg) {
+      openBtn.className = "open-btn " + (currentTab === "line" ? "line-active" : "works-active");
+      openBtn.textContent = currentTab === "line" ? "🟢 LINEで開く" : "🔵 LINE WORKSで開く";
+      copyBtn.className = "copy-btn";
+    } else {
+      openBtn.className = "open-btn inactive";
+      openBtn.textContent = currentTab === "line" ? "🟢 LINEで開く" : "🔵 LINE WORKSで開く";
+      copyBtn.className = "copy-btn inactive";
+    }
+  }
+
+  function clearMessage() {
+    document.getElementById("message").value = "";
+    selectedTemplate = null;
+    document.querySelectorAll(".template-btn").forEach(b => b.className = "template-btn");
+    updateButtons();
+  }
+
+  function openApp() {
+    const msg = document.getElementById("message").value.trim();
+    if (!msg) return;
+    const encoded = encodeURIComponent(msg);
+    let url = "";
+    if (currentTab === "line") {
+      url = `https://line.me/R/share?text=${encoded}`;
+    } else {
+      url = selectedLwTarget.channelId
+        ? `lineworks://message?to=${selectedLwTarget.channelId}&text=${encoded}`
+        : `lineworks://message?text=${encoded}`;
+    }
+    window.open(url, "_blank");
+  }
+
+  async function copyMessage() {
+    const msg = document.getElementById("message").value.trim();
+    if (!msg) return;
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch {
+      // fallback
+      const ta = document.createElement("textarea");
+      ta.value = msg;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    const btn = document.getElementById("copy-btn");
+    btn.textContent = "✅ コピーしました！";
+    btn.className = "copy-btn copied";
+    setTimeout(() => {
+      btn.textContent = "📋 クリップボードにコピー";
+      btn.className = "copy-btn";
+    }, 2000);
+  }
+
+  // Init
+  updateButtons();
+</script>
+</body>
+</html>
